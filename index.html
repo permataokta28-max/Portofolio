@@ -1309,6 +1309,26 @@ addEventListener('keydown',e=>{if(!dm.classList.contains('on'))return;if(e.key==
       st = document.getElementById('ctSt'), box = document.getElementById('ctComments'), cnt = document.getElementById('ctCount');
   var data = [];
   try{ data = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(data)) data = []; }catch(e){ data = []; }
+  /* ===== DATABASE KOMENTAR (Firebase Firestore) =====
+     Isi 2 nilai ini dari Firebase Console (lihat panduan). Kalau kosong, komentar hanya tersimpan di browser sendiri. */
+  var FB = { project: 'portofolio-okta-3e06f', apiKey: 'AIzaSyCw60ZIt_FDKFbL2qbTLpkz_9uqn65aVgc' };
+  var useDB = !!(FB.project && FB.apiKey);
+  var base = 'https://firestore.googleapis.com/v1/projects/' + FB.project + '/databases/(default)/documents';
+  if(useDB) data = [];
+  function load(){
+    if(!useDB){ render(); return; }
+    fetch(base + ':runQuery?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({structuredQuery:{from:[{collectionId:'komentar'}], orderBy:[{field:{fieldPath:'t'}, direction:'DESCENDING'}], limit:50}})})
+    .then(function(r){ return r.json(); })
+    .then(function(rows){
+      if(!Array.isArray(rows)) throw new Error('bad');
+      data = rows.filter(function(x){ return x.document; }).map(function(x){
+        var f = x.document.fields || {};
+        return {n:(f.n && f.n.stringValue) || '', m:(f.m && f.m.stringValue) || '', t:Number(f.t && f.t.integerValue) || Date.now()};
+      });
+      render();
+    }).catch(function(){ render(); });
+  }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data.slice(0, 100))); }catch(e){} }
   function ago(ts){
     var d = (Date.now() - ts) / 1000;
@@ -1341,12 +1361,20 @@ addEventListener('keydown',e=>{if(!dm.classList.contains('on'))return;if(e.key==
     var n = name.value.trim(), m = msg.value.trim();
     mark(name, !n); mark(msg, !m);
     if(!n || !m){ st.textContent = 'Isi nama dan pesan dulu ya.'; (n ? msg : name).focus(); return; }
+    if(useDB){
+      st.textContent = 'Mengirim...';
+      fetch(base + '/komentar?key=' + FB.apiKey, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({fields:{n:{stringValue:n}, m:{stringValue:m}, t:{integerValue:String(Date.now())}}})})
+      .then(function(r){ if(!r.ok) throw new Error('fail'); name.value = ''; msg.value = ''; st.textContent = 'Komentar terkirim. Terima kasih!'; load(); })
+      .catch(function(){ st.textContent = 'Gagal mengirim, coba lagi ya.'; });
+      return;
+    }
     data.unshift({n:n, m:m, t:Date.now()}); save(); render();
     name.value = ''; msg.value = ''; st.textContent = 'Komentar terkirim. Terima kasih!';
     box.scrollTop = 0;
   });
-  render();
-  setInterval(render, 60000);
+  load();
+  setInterval(load, 30000);
 })();
 </script><script>
 /* Scroll mundur: setelah konten Project/Sertifikat lewat, cover "Project Experience" muncul lagi

@@ -550,6 +550,7 @@ html.intro-wait .hero h1 .hn{opacity:0}
 
 nav ul a{white-space:nowrap}
 @media(max-width:1000px) and (orientation:landscape){.hero{padding-top:170px}.hero .wrap{padding-right:260px}}
+@media(max-width:1000px) and (orientation:portrait){.hero .wrap{text-align:center}.hero .wrap p{margin-left:auto;margin-right:auto}.hero .btns{justify-content:center}}
 /* ===== FIX MOBILE ===== */
 html{overflow-x:hidden}
 body{overflow-x:hidden;overflow-x:clip;max-width:100%}
@@ -1053,7 +1054,7 @@ for(let i=0;i<N;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
 geo.setAttribute('position',pos);geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geo.setIndex(idx);
 const strap=new T.Mesh(geo,new T.MeshLambertMaterial({map:stex,side:T.DoubleSide}));strap.frustumCulled=false;sc.add(strap);
 let W=1,Hh=1,ax=0,ay=0,on=false,vis=true;
-var act=true;function layout(){W=hero.clientWidth;Hh=hero.clientHeight;const mob=W<1000,por=mob&&innerHeight>innerWidth;on=!mob;act=!por;if(por){cv.style.display='none';return}let cw=W,ch=Hh;if(mob){cw=260;ch=320;cv.style.cssText='position:absolute;top:0;right:0;width:260px;height:320px;z-index:5;pointer-events:none;display:block'}else{cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:block'}r.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix();const u=VH/ch;ax=mob?.7:(Math.min(W-200,W/2+Math.min(460,W*.25))-W/2)*u;ay=VH/2+.4}
+var act=true;function layout(){W=hero.clientWidth;Hh=hero.clientHeight;const mob=W<1000,por=mob&&innerHeight>innerWidth;on=!mob;act=true;hero.style.paddingTop='';let cw=W,ch=Hh;if(por){cw=W;ch=Math.round(W*1.414);hero.style.paddingTop=(ch+16)+'px';cv.style.cssText='position:absolute;top:0;left:0;width:'+cw+'px;height:'+ch+'px;z-index:5;pointer-events:none;display:block'}else if(mob){cw=260;ch=320;cv.style.cssText='position:absolute;top:0;right:0;width:260px;height:320px;z-index:5;pointer-events:none;display:block'}else{cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;display:block'}r.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix();const u=VH/ch;ax=por?0:mob?.7:(Math.min(W-200,W/2+Math.min(460,W*.25))-W/2)*u;ay=VH/2+.4}
 layout();
 const P=[];for(let i=0;i<=N;i++)P.push({x:ax,y:ay-i*SEG,px:ax,py:ay-i*SEG});
 const C={x:ax+.7,y:ay-CL-DC,px:ax+.7,py:ay-CL-DC};
